@@ -165,3 +165,10 @@ button,input,textarea,[role="combobox"] { transition: border-color .15s ease, ba
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+.proof-text { white-space:pre-wrap; overflow-wrap:anywhere; font-size:1.06rem; line-height:1.95; padding:1rem; background:white; color:#203347; border:1px solid #d8e1eb; border-radius:10px; }
+.proof-tag { display:inline-block; font-size:.85rem; font-weight:600; padding:.2rem .5rem; margin:.2rem .2rem .2rem 0; border-radius:6px; }
+.proof-text mark { border-bottom:2px solid; border-radius:3px; color:inherit; }
+.proof-tag.proof-confirmed,mark.proof-confirmed { color:#951525; background:#ffe1e4; }
+.proof-tag.proof-possible,mark.proof-possible { color:#883700; background:#ffe0bd; }
+.proof-tag.proof-style,mark.proof-style { color:#104f8d; background:#daedff; }

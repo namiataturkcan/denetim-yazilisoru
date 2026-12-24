@@ -3,6 +3,7 @@ import hashlib
 import json
 
 import streamlit as st
+import writing_ui
 from openpyxl.utils import get_column_letter
 
 from entry_comparison import (VERSION, compare_records, issue_rows, read_sheets,
@@ -108,7 +109,9 @@ def render_result(report, recipients):
         st.caption(f"{writing['checked_count']} özet denetlendi; {writing['affected_count']} özette {len(suggestions)} öneri bulundu. "
                    'Yalnızca asıl özet cümlesi denetlenir; kişi adları ve otomatik eklenen bilgiler kapsam dışıdır. '
                    'Özetin “ilişkin” ile bitmesi de kontrol edilir. Bağlama bağlı önerileri metnin anlamına göre değerlendirin.')
-        st.markdown(writing_suggestions_table(suggestions[:500]), unsafe_allow_html=True)
+        writing_ui.editor(suggestions,"entry",digest(report["source"]))
+        with st.expander('Önerilerin toplu görünümü'):
+            st.markdown(writing_suggestions_table(suggestions[:500]), unsafe_allow_html=True)
         if len(suggestions) > 500:
             st.caption('İlk 500 yazım önerisi gösteriliyor; indirilen rapor bütün önerileri içerir.')
         st.download_button('Yazım önerilerini indir (CSV)', suggestions_csv(writing),
@@ -155,6 +158,7 @@ def render_entry_comparison(recipients, member_reference):
                'Açıklama sütununun dolu olması gerekmez. Dosya başına en fazla 12 MB, sayfa başına 100.000 kayıt.')
     st.caption('Milletvekili kaynağı: ' + member_reference['source']['file']
                + ' · KKBS’deki ad ve varsa seçim çevresi bu listeyle denetlenir.')
+    writing_ui.manual(recipients)
     uploads = st.file_uploader('Birleşik Excel’i veya ayrı KKBS ve EBYS dosyalarını yükle (.xlsx)',
                                type=['xlsx'], accept_multiple_files=True, key='entry_upload')
     if not uploads:

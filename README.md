@@ -63,6 +63,18 @@ Ayrı ham `kkbs.xlsx` ve `ebys.xlsx` dosyalarıyla 140 KKBS kaydının tamamı 1
 
 ### KKBS özetlerinde yazım önerileri
 
+**İkinci Okuyucu İşlemleri → Tek özet yazım denetimi** bölümüne bir özet yapıştırıp **Yazımı denetle** düğmesine basın. Excel için mevcut **Girişleri karşılaştır** işlemi aynı denetimi çalıştırır. Kırmızı doğrulanmış kuralları, turuncu bağlama göre incelenecek adayları, mavi kurumsal tercihleri gösterir. **Düzelt**, **Reddet** ve **Kararı geri al** ile çalışma kopyasını hazırlayın. Gerekçe ve kaynaklar her önerinin yanındadır. Yalnızca değişiklik onaylanan özetler özgün hâlleriyle birlikte ayrı CSV’ye çıkar. Kararlar oturuma özeldir. Dosyayı veya metni değiştirmeden ve oturumu kapatmadan önce indirin.
+
+Örnek olarak “Bata Karadeniz bölgesinde personelin unvanlarına ve iş kasalarına ilişkin” metnini deneyin. İlk çözümlemede yerel sözlük yüklenirken birkaç saniye geçebilir.
+
+#### Kural bakımı ve sınırlar
+
+- [Zeyrek](https://github.com/obulat/zeyrek) 0.1.3, Zemberek sözlükleriyle çalışır. Sabitlenen sürümün tek sözcüklük çözümleyicisi kullanılır. Java, NLTK veri indirmesi veya dış yazım servisi gerekmez. Kök adayları ve ekli biçimler sınanır. Bilinmeyen her sözcük için öneri üretilmez. Otomatik aday arama 5–30 harfli sözcüklerle sınırlıdır. Sözcük sonuçları yalnızca ilgili denetim süresince bellekte tutulur.
+- [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) uzaklığı bir olan adayları bulur. İfade denetiminde diğer sözcüklerin eşleşmesi beklenir. Benzerlik kesinlik sağlamaz. Düzeltme işareti ve bağlaç ayrımında da kapsam örüntülerle sınırlıdır.
+- `yazim.json` dosyasında `sources` başlık, bağlantı veya TDK sayfa yolu ve son kontrol tarihini taşır. 24 Aralık 2026’da kılavuz sayfaları kontrol edildi. Sözlük maddeleri için önceki doğrulama tarihleri korundu. `corrections` kaynak adı altında tam ifadeleri, `stems` ek alabilen kökleri, `phrases` beklenen ifadeleri, `preferred` öncelikli adayları, `exceptions` istisna sözcükleri tutar. Yeni ve doğrulanmamış örnekleri `examples` altına ekleyin. Tarihi boş kaynak kırmızı bulgu üretemez. Yeni kural eklediğinizde doğru ve hatalı örnekleri `tests/test_turkish_writing.py` içine ekleyin ve `uv run --frozen pytest -q` çalıştırın.
+- Tekli PDF incelemesinde mevcut model aynı çağrıda kendi ürettiği özet için de öneri verebilir. Öneri yalnızca özette tek bir açık karşılığı varsa eşleştirilir. Yerel bulgular korunur. PDF üzerindeki altı ayrı kontrolden gelen belge alıntıları özetle karıştırılmaz. Elle girilen ve Excel’den alınan özetler modele gönderilmez. PDF için mevcut ücretli çağrı politikası sürer.
+
+
 Sağdaki sarı sayaç **Yazım önerisi** sayısını gösterir. Kayıt eşleştirmesindeki eski kontrol bulgusu sayısı ve eşleşmeyen kayıtlar, sonuçların altında not olarak belirtilir; ayrıntıları kapalı kontrol listesinden açılır. Yazım önerileri uyuşmayan evrakların altında **Evrak No / Olan / Olması gereken** tablosunda gösterilir. Öneri sayısı ile etkilenen özet sayısı ayrı belirtilir.
 
 Denetim yalnız **KKBS’nin asıl özet cümlesine** uygulanır; EBYS metinleri, otomatik milletvekili–seçim çevresi bilgisi, muhatap ve geliş tarihi denetlenmez. `Özet` veya `Önerge Sahibi Özeti` gibi sütunlar otomatik bulunur; sütun ayarlarından değiştirilebilir. Birleşik hücrede özet, sahip bilgisinden sonraki virgül ile doğrulanmış muhatap/yazılı soru son eki arasından ayrılır. Sınırın bulunması doğru yazılmış “ilişkin” sözcüğüne bağlı değildir; iç metinde geçen “ilişkin” sözcükleri özeti kesmez. Sınırlar güvenle belirlenemezse o kayıt için yazım onayı verilmez, atlanan evraklar rapora yazılır. Boş veya seçilmemiş özet sütunu “hatasız” sayılmaz. Eşleşmeyen KKBS kayıtlarının özetleri de denetlenir.

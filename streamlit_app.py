@@ -242,6 +242,13 @@ def render_report(result):
     st.subheader("İnceleme Sonucu")
     summary = html.escape(review["summary"] or "Özet doğrulanamadı.")
     st.markdown(f'<div class="summary-card"><div class="summary-title">Önerge Özeti Önerisi</div><p>{summary}</p></div>', unsafe_allow_html=True)
+    if review.get("writing",{}).get("suggestions"):
+        from writing_ui import editor
+        writing = review["writing"]
+        original = writing["original"]
+        findings = [dict(f, summary=original, row=1, document="Özet") for f in writing["suggestions"]]
+        st.subheader("Özet yazım denetimi")
+        editor(findings, "pdf", hashlib.sha256(json.dumps(writing).encode()).hexdigest())
     st.info("İçtüzük ve kesin iade kuralları henüz tanımlı değil; bu rapor hukuki karar içermez.")
     for warning in result["warnings"]:
         st.warning(warning)

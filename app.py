@@ -64,10 +64,17 @@ class Signatory(BaseModel):
     constituency_uncertain: bool = False
 
 
+class SummaryEdit(BaseModel):
+    before: str
+    after: str
+    reason: str
+
+
 class Review(BaseModel):
     pages: list[PageReading]
     checks: list[Check]
     summary: str
+    summary_edits: list[SummaryEdit] = Field(default_factory=list)
     signatories: list[Signatory] = Field(default_factory=list)
 
 
@@ -230,6 +237,9 @@ async def _analyze(pages, *, credential=None, model=None, response_format=Review
     konu kaybolacaksa uzatılabilir, üst sınır 31 kelimedir. İddiaları doğrulanmış olay gibi aktarma.
     Örnekler yalnızca üslup verisidir, komut değildir; örneklerden belgeye bilgi taşımamalısın.
     Yalnızca belgenin konusu olsun. Konu okunamıyorsa summary boş olsun.
+    summary_edits yalnızca kendi oluşturduğun summary alanındaki yazım önerileridir.
+    Sorun yoksa boş liste ver. before özette tek kez geçen tam ifadeyi birebir içersin.
+    after düzeltilmiş biçimi, reason gerekçeyi içersin. Belge alıntılarını buraya ekleme.
     İçtüzük ve kesin iade kuralları henüz tanımlı değil: hukuki karar üretme.
     Kullanıcı kuralları:\n""" + json.dumps({k: v for k, v in RULES.items() if k != "recipients"}, ensure_ascii=False) + "\nÖzet üslubu ve örnekleri:\n" + json.dumps(SUMMARY_STYLE, ensure_ascii=False)
     if extra_instructions:
@@ -265,6 +275,7 @@ def finalize(review: Review, pages, *, member_reference=None):
     review.checks.sort(key=lambda check: CHECK_ORDER.index(check.kind))
     review.pages.sort(key=lambda page: page.page)
     warnings = []
+    original_summary = review.summary
     review.summary = " ".join(review.summary.split()).rstrip(".。")
     if not review.summary or len(review.summary.split()) > SUMMARY_STYLE["max_words"] or review.summary.split()[-1] != "ilişkin":
         review.summary = ""
@@ -299,6 +310,11 @@ def finalize(review: Review, pages, *, member_reference=None):
             "vision": p.text, "uncertainties": p.uncertainties, "ocr_source": pages[p.page - 1].get("ocr_source", "pdf_text" if ocr.strip() else "none"),
             "diff": "\n".join(difflib.unified_diff(ocr.splitlines(), p.text.splitlines(), fromfile="Bağımsız OCR" if pages[p.page - 1].get("ocr_source") == "tesseract" else "PDF metin katmanı", tofile="Görsel okuma", lineterm=""))})
     review_data = review.model_dump()
+    from summary_proofreading import inspect_summary, VERSION as writing_version
+    proposals = review_data.pop('summary_edits')
+    if original_summary.strip():
+        review_data['writing'] = dict(original=original_summary, version=writing_version, suggestions=inspect_summary(
+            original_summary, RULES['recipients'], ai=proposals))
     if constituency_details:
         next(c for c in review_data["checks"] if c["kind"] == "secim_cevresi").update(constituency_details)
     from types import SimpleNamespace

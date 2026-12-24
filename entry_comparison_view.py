@@ -111,8 +111,9 @@ def writing_suggestions_table(items):
         suffix = original[end:right] + ('…' if right < len(original) else '')
         parts.append(f'<tr><td class="entry-document">{_html(item["document"]) or "Evrak no yok"}</td>')
         for field in ('before', 'after'):
+            tone = ' proof-'+item['level'] if item.get('level') else ''
             parts.append(f'<td><p class="entry-writing-text">{_html(prefix)}'
-                         f'<mark class="entry-writing-change">{_html(item[field])}</mark>{_html(suffix)}</p>')
+                         f'<mark class="entry-writing-change{tone}">{_html(item[field])}</mark>{_html(suffix)}</p>')
             if field == 'after':
                 conditional = '<b>Bağlama bağlı öneri.</b> ' if item['conditional'] else ''
                 parts.append(f'<p class="entry-writing-reason">{conditional}{_html(item["reason"])}</p>')

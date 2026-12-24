@@ -1,8 +1,4 @@
-"""Offline, bounded TDK-based suggestions for KKBS summaries, never source edits.
-
-Rules were checked against TDK on 2026-11-20; kayyum/kayyım on 2026-11-25. This is a focused writing check,
-not a dictionary/identity validator for people or places or a full grammar parser.
-"""
+"""Offline KKBS checks. Sources and verification dates live in yazim.json."""
 import csv
 import hashlib
 import io
@@ -13,12 +9,15 @@ import re
 
 from entry_comparison import MINISTRIES, folded, one_edit, text
 from incoming_papers import key
+from turkish_writing import LABELS, inspect_text, metadata, lower, upper
 
 _district_path = Path(__file__).with_name('district_reference.json')
 _district_data = _district_path.read_bytes() if _district_path.exists() else b''
 # A source file is installed only after checking the user's actual PDF.
 DISTRICT_REFERENCE = json.loads(_district_data) if _district_data else None
 VERSION = hashlib.sha256(b'\0'.join((Path(__file__).read_bytes(),
+    Path(__file__).with_name("turkish_writing.py").read_bytes(),
+    Path(__file__).with_name("yazim.json").read_bytes(),
     Path(__file__).with_name('district_validation.py').read_bytes(), _district_data))).hexdigest()[:12]
 SOURCES = {
     'dictionary': 'https://sozluk.gov.tr/',
@@ -39,13 +38,6 @@ INSTITUTIONS = ('Başkanlığı', 'Bakanlığı', 'Müdürlüğü', 'Üniversite
                 'Cumhurbaşkanlığı', 'Enstitüsü', 'Akademisi', 'Bölümü')
 INSTITUTION_RE = re.compile(r'\b(' + '|'.join(INSTITUTIONS) + ')' + APOSTROPHE
                             + r'([' + LETTERS + r']+)\b', re.I)
-SPELLINGS = {
-    'herkez': 'herkes', 'yanlız': 'yalnız', 'yalnış': 'yanlış',
-    'bir çok': 'birçok', 'bir kaç': 'birkaç', 'hiç bir': 'hiçbir',
-    'herşey': 'her şey', 'yada': 'ya da', 'pekçok': 'pek çok',
-}
-SPELLING_RULES = [(re.compile(r'\b' + re.escape(wrong).replace(r'\ ', r'[ \u00a0]+') + r'\b'), right)
-                  for wrong, right in SPELLINGS.items()]
 TITLE_RE = re.compile(r'\b(Bakan|Başkan|Vali|Kaymakam|Müdür)' + APOSTROPHE
                       + r'([' + LETTERS + r']+)\b', re.I)
 
@@ -131,7 +123,7 @@ def _protected_spans(value):
     return spans
 
 
-def check_summary(value, recipients, *, sentence_initial=True):
+def check_summary(value, recipients, *, sentence_initial=True, cache=None):
     """Return source offsets and replacement suggestions without rewriting text."""
     value = text(value)
     suggestions = []
@@ -141,7 +133,9 @@ def check_summary(value, recipients, *, sentence_initial=True):
         if value[start:end] == replacement:
             return
         suggestions.append(dict(start=start, end=end, before=value[start:end], after=replacement,
-                                rule=rule, reason=reason, source=SOURCES[source], conditional=conditional))
+                                rule=rule, reason=reason, conditional=conditional,
+                                **metadata('kayyim' if rule=='kayyim' else source, 'Yazım kuralı',
+                                           'possible' if conditional else 'confirmed')))
 
     for m in re.finditer(r'(?<=\S)[ \u00a0]{2,}(?=\S)', value):
         add(*m.span(), ' ', 'extra_spaces', f'Kelimeler arasında {len(m.group())} boşluk var; tek boşluk kullanın.', 'punctuation')
@@ -149,13 +143,6 @@ def check_summary(value, recipients, *, sentence_initial=True):
     def unprotected(m):
         return not any(a < m.end() and m.start() < b for a, b in protected)
 
-    for pattern, right in SPELLING_RULES:
-        for m in pattern.finditer(value):
-            if unprotected(m):
-                add(*m.span(), right, 'spelling', 'TDK Güncel Türkçe Sözlük’teki yazıma göre öneri.', 'dictionary')
-    for m in re.finditer(r'\bunvan[' + LETTERS + r']*\b', value):
-        if unprotected(m):
-            add(*m.span(), 'ünvan' + m.group()[5:], 'unvan', 'Güncel TDK sözlüğünde sözcük “ünvan” olarak yer alır.', 'dictionary')
     for m in re.finditer(r'\bkayyum(?:(?:lar|lu[kğ]|u|a|d[au]|la|c[au]|suz|ken)[' + LETTERS + r']*)?\b', value, re.I):
         if unprotected(m):
             add(*m.span(), m.group().translate(str.maketrans('uU', 'ıI')), 'kayyim',
@@ -163,6 +150,8 @@ def check_summary(value, recipients, *, sentence_initial=True):
 
     # Institutional names differ from personal titles: Başkanlığına, but Başkanı’na.
     for m in INSTITUTION_RE.finditer(value):
+        if any(value[a:b].startswith(('"','“')) and a <= m.start() < b for a,b in protected):
+            continue
         add(*m.span(), m.group(1) + m.group(2), 'institution_apostrophe',
             'Kurum, kuruluş ve kurul adlarına gelen ekler kesmeyle ayrılmaz.', 'apostrophe')
 
@@ -172,7 +161,7 @@ def check_summary(value, recipients, *, sentence_initial=True):
             if office.group().isupper():
                 continue  # An entirely capitalized name keeps its conjunction capitals.
             for m in re.finditer(r'\b(?:Ve|İle|Veya|Yahut)\b', office.group()):
-                add(office.start()+m.start(), office.start()+m.end(), m.group().lower(),
+                add(office.start()+m.start(), office.start()+m.end(), lower(m.group()),
                     'title_conjunction', 'Özel adların içindeki bağlaçlar küçük harfle yazılır; tamamı büyük yazılmış adlar hariçtir.', 'capitals')
 
     # A title can stand for a particular person's name. Always label this conditional.
@@ -184,13 +173,54 @@ def check_summary(value, recipients, *, sentence_initial=True):
         if any(a <= m.start() < b for a, b in protected
                if value[a:b].startswith(('"', '“'))):
             continue
-        replacement = m.group(1).lower() + m.group(2)
+        replacement = lower(m.group(1)) + m.group(2)
         if (not prefix and sentence_initial) or (prefix and prefix[-1] in '.!?'):
-            replacement = replacement[0].upper() + replacement[1:]
+            replacement = upper(replacement[0]) + replacement[1:]
         add(*m.span(), replacement, 'generic_title',
             'Genel görev adı kastediliyorsa küçük harf ve kesmesiz yazım kullanılır. Belirli bir kişinin adı yerine kullanılan makam adı büyük harfle yazılabilir; bağlamı kontrol edin.',
             'capitals', conditional=True)
+    suggestions.extend(inspect_text(value, protected, suggestions, {} if cache is None else cache))
     return sorted(suggestions, key=lambda s: (s['start'], s['end'], s['rule']))
+
+
+def inspect_summary(value, recipients, *, ai=(), directory=None, cache=None, sentence_initial=True):
+    """Combine evidence against the same verbatim summary. Model output cannot veto local rules."""
+    offset = len(value) - len(value.lstrip())
+    value = value.strip()
+    local = check_summary(value, recipients, sentence_initial=sentence_initial, cache=cache)
+    for f in check_summary_ending(value):
+        f.update(metadata('style','KKBS biçim denetimi','style'))
+        if f['conditional']:
+            f['manual'] = True
+        else:
+            local = [x for x in local if not (x['rule']=='morphology' and x['start']==f['start'])]
+        local.append(f)
+    if directory:
+        for f in directory.check(value):
+            f.update(level='possible', category=LABELS['possible'],
+                     mechanism='İlçe referans listesi',basis=directory.source['file'],verified_at=None,
+                     manual=f['rule']!='district_spelling')
+            local.append(f)
+    for item in ai:
+        before,after = item['before'],item['after']
+        if not before.strip() or not after.strip() or before == after or value.count(before)!=1:
+            continue
+        a = value.index(before)
+        b = a+len(before)
+        if (a and value[a-1].isalnum() and before[0].isalnum()) or (
+                b<len(value) and value[b].isalnum() and before[-1].isalnum()):
+            continue
+        same = next((x for x in local if not x.get('manual') and x['start']<b and a<x['end']),None)
+        if same:
+            if same['before']==before and same['after']==after and 'Yapay zekâ' not in same['mechanism']:
+                same['mechanism'] += ' + Yapay zekâ'
+            continue
+        local.append(dict(start=a,end=b,before=before,after=after,rule='model',conditional=True,
+                          reason=item['reason'], **metadata('ai','Yapay zekâ','possible')))
+    for f in local:
+        f['start'] += offset
+        f['end'] += offset
+    return sorted(local,key=lambda f:(f['start'],f['end'],f['rule']))
 
 
 def review_summaries(sheet, source_records, column, recipients, *, header=0, district_reference=DISTRICT_REFERENCE):
@@ -207,6 +237,7 @@ def review_summaries(sheet, source_records, column, recipients, *, header=0, dis
     headers = sheet.headers(header)
     combined = column < len(headers) and key(headers[column]) in COMBINED_HEADERS
     affected = set()
+    cache = {}
     for number, cells in sheet.rows:
         record = by_row.get(number)
         if record is None:
@@ -221,11 +252,8 @@ def review_summaries(sheet, source_records, column, recipients, *, header=0, dis
             report['skipped_documents'].append(record['document'])
             continue
         report['checked_count'] += 1
-        findings = check_summary(value, recipients, sentence_initial=value == original)
-        findings.extend(check_summary_ending(value))
-        if directory is not None:
-            findings.extend(directory.check(value))
-        findings.sort(key=lambda finding: (finding['start'], finding['end'], finding['rule']))
+        findings = inspect_summary(value,recipients,cache=cache,directory=directory,
+                                   sentence_initial=value==original)
         if findings:
             affected.add(number)
         for finding in findings:
@@ -237,9 +265,9 @@ def review_summaries(sheet, source_records, column, recipients, *, header=0, dis
 def suggestions_csv(report):
     out = io.StringIO()
     writer = csv.writer(out, delimiter=';')
-    writer.writerow(['Evrak No', 'Olan', 'Olması gereken', 'Gerekçe', 'Bağlama bağlı', 'Kaynak'])
+    writer.writerow(['Evrak No', 'Olan', 'Olması gereken', 'Gerekçe', 'Bağlama bağlı', 'Kaynak','Kategori','Mekanizma','Dayanak','Doğrulama tarihi'])
     for finding in report['suggestions']:
         values = [finding['document'], finding['before'], finding['after'], finding['reason'],
-                  'Evet' if finding['conditional'] else 'Hayır', finding['source']]
+                  'Evet' if finding['conditional'] else 'Hayır', finding['source'],finding['category'],finding['mechanism'],finding['basis'],finding['verified_at'] or '']
         writer.writerow(["'"+v if v.lstrip().startswith(('=', '+', '-', '@')) else v for v in values])
     return out.getvalue().encode('utf-8-sig')

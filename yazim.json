@@ -1,0 +1,260 @@
+{
+  "sources": {
+    "dictionary": [
+      "TDK Güncel Türkçe Sözlük",
+      "https://sozluk.gov.tr/",
+      "2026-11-20"
+    ],
+    "kayyim": [
+      "TDK Güncel Türkçe Sözlük · kayyım",
+      "https://sozluk.gov.tr/",
+      "2026-11-25"
+    ],
+    "together": [
+      "Bitişik yazılan birleşik kelimeler",
+      "bitisik-yazilan-birlesik-kelimeler",
+      "2026-12-24"
+    ],
+    "apart": [
+      "Ayrı yazılan birleşik kelimeler",
+      "ayri-yazilan-birlesik-kelimeler",
+      "2026-12-24"
+    ],
+    "capitals": [
+      "Büyük harflerin kullanıldığı yerler",
+      "buyuk-harflerin-kullanildigi-yerler",
+      "2026-12-24"
+    ],
+    "apostrophe": [
+      "Kesme işareti",
+      "kesme-isareti",
+      "2026-12-24"
+    ],
+    "short": [
+      "Kısaltmalara gelen ekler",
+      "kisaltmalar",
+      "2026-12-24"
+    ],
+    "accent": [
+      "Düzeltme işareti",
+      "duzeltme-isareti",
+      "2026-12-24"
+    ],
+    "de": [
+      "Bağlaç olan da, de",
+      "baglac-olan-da-denin-yazilisi",
+      "2026-12-24"
+    ],
+    "ki": [
+      "Bağlaç olan ki",
+      "baglac-olan-kinin-yazilisi",
+      "2026-12-24"
+    ],
+    "number": [
+      "Sayıların yazılışı",
+      "sayilarin-yazilisi",
+      "2026-12-24"
+    ],
+    "punctuation": [
+      "Noktalama işaretleri",
+      "noktalama-isaretleri-aciklamalar",
+      "2026-12-24"
+    ],
+    "examples": [
+      "Büro örnekleri · bağlam denetimi",
+      "",
+      null
+    ],
+    "style": [
+      "KKBS özet biçimi",
+      "",
+      null
+    ],
+    "morph": [
+      "Zeyrek · kök ve ek çözümlemesi",
+      "https://github.com/obulat/zeyrek",
+      null
+    ],
+    "ai": [
+      "Mevcut model değerlendirmesi",
+      "",
+      null
+    ],
+    "locative": [
+      "Bulunma durumu eki",
+      "bulunma-durumu-eki-da-de-ta-tenin-yazilisi",
+      "2026-12-24"
+    ],
+    "kiSuffix": [
+      "Sıfat yapan -ki · bağlam önerisi",
+      "",
+      null
+    ]
+  },
+  "corrections": {
+    "dictionary": {
+      "herkez": "herkes",
+      "yanlız": "yalnız",
+      "yalnış": "yanlış",
+      "herşey": "her şey",
+      "pekçok": "pek çok"
+    },
+    "together": {
+      "bir çok": "birçok",
+      "bir kaç": "birkaç",
+      "hiç bir": "hiçbir",
+      "her hangi bir": "herhangi bir",
+      "her hangi": "herhangi",
+      "hiç biri": "hiçbiri",
+      "bir kaçı": "birkaçı",
+      "bir çoğu": "birçoğu"
+    },
+    "apart": {
+      "yanısıra": "yanı sıra",
+      "ardısıra": "ardı sıra",
+      "peşisıra": "peşi sıra",
+      "yurtdışı": "yurt dışı",
+      "yurtiçi": "yurt içi",
+      "haftaiçi": "hafta içi",
+      "yasadışı": "yasa dışı",
+      "olağandışı": "olağan dışı"
+    },
+    "de": {
+      "yada": "ya da"
+    },
+    "ki": {
+      "demekki": "demek ki",
+      "kaldıki": "kaldı ki",
+      "bilmemki": "bilmem ki",
+      "oysa ki": "oysaki",
+      "madem ki": "mademki",
+      "meğer ki": "meğerki"
+    },
+    "examples": {
+      "birşey": "bir şey",
+      "hiçbirşey": "hiçbir şey",
+      "hergün": "her gün",
+      "birden bire": "birdenbire",
+      "itibariyle": "itibarıyla",
+      "malesef": "maalesef",
+      "meydana gelicek": "meydana gelecek",
+      "döküman": "doküman",
+      "süpriz": "sürpriz",
+      "tesbit": "tespit",
+      "müdahele": "müdahale",
+      "müsade": "müsaade",
+      "insiyatif": "inisiyatif",
+      "biran önce": "bir an önce"
+    }
+  },
+  "stems": {
+    "unvan": [
+      "ünvan",
+      "dictionary"
+    ],
+    "herşey": [
+      "her şey",
+      "dictionary"
+    ],
+    "yalnış": [
+      "yanlış",
+      "dictionary"
+    ],
+    "yanlız": [
+      "yalnız",
+      "dictionary"
+    ],
+    "döküman": [
+      "doküman",
+      "examples"
+    ],
+    "yurtdış": [
+      "yurt dış",
+      "apart"
+    ],
+    "birşey": [
+      "bir şey",
+      "examples"
+    ],
+    "yurtiç": [
+      "yurt iç",
+      "apart"
+    ]
+  },
+  "phrases": [
+    "Batı Karadeniz",
+    "Doğu Karadeniz",
+    "norm kadro açığına",
+    "norm kadro açığının",
+    "iş kazalarına",
+    "iş kazalarının",
+    "iş kazaları",
+    "iş sağlığı ve güvenliği",
+    "kamu personeli",
+    "sosyal güvenlik",
+    "öğretmen atamalarına"
+  ],
+  "preferred": [
+    "önerge",
+    "önergeler",
+    "öğretmen",
+    "öğretmenler",
+    "öğrenci",
+    "eğitim",
+    "sağlık",
+    "hizmet",
+    "belediye",
+    "personel",
+    "çalışan",
+    "çalışanlar",
+    "bakanlık",
+    "milletvekili",
+    "istihdam",
+    "vatandaş",
+    "denetim",
+    "ulaşım",
+    "yönetmelik",
+    "sorunlar",
+    "sorunlarına",
+    "ilişkin",
+    "hakkında",
+    "düzenleme",
+    "değişiklik",
+    "değişikliğine",
+    "sigorta",
+    "emekli",
+    "ekonomi",
+    "araştırma",
+    "başvuru",
+    "müdürlük",
+    "kadro",
+    "talep",
+    "taşımacılık",
+    "yardım",
+    "yapılması"
+  ],
+  "exceptions": [
+    "TBMM",
+    "KKBS",
+    "EBYS",
+    "UYAP",
+    "e-Devlet",
+    "TÜİK",
+    "SGK",
+    "KADES",
+    "TÜBİTAK",
+    "COVID",
+    "e-Nabız",
+    "Togg",
+    "MEB",
+    "KİT",
+    "BİLSEM",
+    "ÇED",
+    "GSS",
+    "KHK",
+    "ÖTV",
+    "KDV",
+    "YÖK",
+    "EYT"
+  ]
+}
